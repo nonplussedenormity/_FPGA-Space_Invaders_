@@ -5,7 +5,7 @@ My notes and additions for our Space Invaders game built on an FPGA.
 
 Space Invaders is a single-player shooting game written in Verilog for the Basys 3 FPGA board. It was my team's final project for Digital Logic and Design in 2023. The player moves a spaceship left and right to shoot waves of incoming enemies, with four lives and a score counter.
 
-The complete project is in the original collaborative repository: [aa08453/FPGA-Space_Invaders](https://github.com/aa08453/FPGA-Space_Invaders). A [video of the game](https://youtu.be/2K7r7UfxI6Q) is also available.
+The complete project is in the original collaborative `FPGA-Space_Invaders` repository.
 
 I wrote these notes for junior students who want to know how a drawing becomes something displayed by an FPGA. My main work on the project was taking graphics drawn in MS Paint and turning them into the sprites and pictures shown in the game.
 
@@ -19,7 +19,7 @@ Getting a drawing into the FPGA took two or three tools chained together.
 4. The hexadecimal values were saved as .mem files and loaded into Verilog memory.
 5. Whenever a graphic was needed on screen, the design read it from that memory and displayed it.
 
-For an example, see the [heart sprite](assets/heart.png) and its memory file, [Heart.mem](https://github.com/aa08453/FPGA-Space_Invaders/blob/main/new/Heart.mem), in the original repository.
+For an example, see the [heart sprite](assets/heart.png) and its memory file, [Heart.mem](assets/Heart.mem).
 
 ## From MS Paint to the Screen
 
@@ -52,7 +52,7 @@ The original repository contains the resulting memory files, but not the origina
 
 Each image is stored as a `.mem` file containing hexadecimal values. Instead of storing a full color for every pixel, the image stores an index. A second `.mem` file stores the colors for those indices.
 
-For example, [new/Heart.mem](https://github.com/aa08453/FPGA-Space_Invaders/blob/main/new/Heart.mem) contains mostly `00` and `01`, and [new/Heart_pal.mem](https://github.com/aa08453/FPGA-Space_Invaders/blob/main/new/Heart_pal.mem) contains:
+For example, [new/Heart.mem](assets/Heart.mem) contains mostly `00` and `01`, and [new/Heart_pal.mem](assets/Heart_pal.mem) contains:
 
 ```text
 00 00 00 ed 1c 24
@@ -73,7 +73,7 @@ Storing an 8-bit index instead of 24-bit color uses one third of the memory. For
 
 ### 3. Load the image into a ROM
 
-Each ROM module declares an array and loads the image when the design is initialized. [new/LiveRom.v](https://github.com/aa08453/FPGA-Space_Invaders/blob/main/new/LiveRom.v) does this for the heart:
+Each ROM module declares an array and loads the image when the design is initialized. `new/LiveRom.v` does this for the heart:
 
 ```verilog
 (*ROM_STYLE="block"*) reg [7:0] livememory_array [0:400];
@@ -85,17 +85,17 @@ always @ (posedge i_clk2)
     o_livedata <= livememory_array[i_liveaddr];
 ```
 
-`$readmemh` reads hexadecimal values. The `ROM_STYLE="block"` attribute requests block memory on the FPGA. The same approach is used for larger pictures: [new/RealStartScreenRom.v](https://github.com/aa08453/FPGA-Space_Invaders/blob/main/new/RealStartScreenRom.v) loads a start screen whose comments give its size as 300 × 161 pixels.
+`$readmemh` reads hexadecimal values. The `ROM_STYLE="block"` attribute requests block memory on the FPGA. The same approach is used for larger pictures: `new/RealStartScreenRom.v` loads a start screen whose comments give its size as 300 × 161 pixels.
 
 ### 4. Decide where the sprite appears
 
-[new/vga640x480.v](https://github.com/aa08453/FPGA-Space_Invaders/blob/main/new/vga640x480.v) divides the board's 100 MHz clock down to a 25 MHz pixel clock and generates the timing for a 640 × 480 display. It outputs the current `x` and `y` position and a signal indicating whether that position is in the visible area.
+`new/vga640x480.v` divides the board's 100 MHz clock down to a 25 MHz pixel clock and generates the timing for a 640 × 480 display. It outputs the current `x` and `y` position and a signal indicating whether that position is in the visible area.
 
-A sprite module compares the current position with the sprite's boundaries. In [new/LivesSprite.v](https://github.com/aa08453/FPGA-Space_Invaders/blob/main/new/LivesSprite.v), three heart indicators are placed at the top right. When the display reaches a heart, the module resets its memory address, then increments the address as the display moves across the heart. The number of remaining lives determines which hearts are shown.
+A sprite module compares the current position with the sprite's boundaries. In `new/LivesSprite.v`, three heart indicators are placed at the top right. When the display reaches a heart, the module resets its memory address, then increments the address as the display moves across the heart. The number of remaining lives determines which hearts are shown.
 
 ### 5. Convert the index back into color
 
-[new/Top.v](https://github.com/aa08453/FPGA-Space_Invaders/blob/main/new/Top.v) loads each image's palette and chooses which active sprite to display at the current pixel. For the rocket:
+`new/Top.v` loads each image's palette and chooses which active sprite to display at the current pixel. For the rocket:
 
 ```verilog
 RED   <= (rocketpalette[(dout*3)])>>4;
@@ -109,13 +109,13 @@ Multiplying the index by 3 finds the start of that color in the palette, because
 
 | Part | Example files |
 | --- | --- |
-| Display timing | [new/vga640x480.v](https://github.com/aa08453/FPGA-Space_Invaders/blob/main/new/vga640x480.v) |
-| Rocket | [new/RocketSprite.v](https://github.com/aa08453/FPGA-Space_Invaders/blob/main/new/RocketSprite.v), [new/RocketRom.v](https://github.com/aa08453/FPGA-Space_Invaders/blob/main/new/RocketRom.v) |
-| Aliens and their movement | [new/AlienSprites2.v](https://github.com/aa08453/FPGA-Space_Invaders/blob/main/new/AlienSprites2.v), [new/AlienMovement.v](https://github.com/aa08453/FPGA-Space_Invaders/blob/main/new/AlienMovement.v) |
-| Bullets | [new/BulletSprite.v](https://github.com/aa08453/FPGA-Space_Invaders/blob/main/new/BulletSprite.v) |
-| Lives and score | [new/LivesSprite.v](https://github.com/aa08453/FPGA-Space_Invaders/blob/main/new/LivesSprite.v), [new/ZeroRom.v](https://github.com/aa08453/FPGA-Space_Invaders/blob/main/new/ZeroRom.v) |
-| Start and end screens | [new/StartSprite.v](https://github.com/aa08453/FPGA-Space_Invaders/blob/main/new/StartSprite.v), [new/EndSprite.v](https://github.com/aa08453/FPGA-Space_Invaders/blob/main/new/EndSprite.v) |
-| Combining colors for output | [new/Top.v](https://github.com/aa08453/FPGA-Space_Invaders/blob/main/new/Top.v) |
+| Display timing | `new/vga640x480.v` |
+| Rocket | `new/RocketSprite.v`, `new/RocketRom.v` |
+| Aliens and their movement | `new/AlienSprites2.v`, `new/AlienMovement.v` |
+| Bullets | `new/BulletSprite.v` |
+| Lives and score | `new/LivesSprite.v`, `new/ZeroRom.v` |
+| Start and end screens | `new/StartSprite.v`, `new/EndSprite.v` |
+| Combining colors for output | `new/Top.v` |
 
 The `new/` folder also contains earlier and unused versions of some files.
 
