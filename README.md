@@ -9,6 +9,18 @@ The complete project is in the original collaborative repository: [aa08453/FPGA-
 
 I wrote these notes for junior students who want to know how a drawing becomes something displayed by an FPGA. My main work on the project was taking graphics drawn in MS Paint and turning them into the sprites and pictures shown in the game.
 
+## How the graphics got into the FPGA
+
+Getting a drawing into the FPGA took two or three tools chained together.
+
+1. The graphics were drawn in Microsoft Paint on Windows.
+2. The image (JPEG or PNG) was opened in GIMP and converted to an indexed colour palette, with clear boundaries between colours.
+3. Another tool converted the pixel and colour information into hexadecimal values, a format that Verilog reads easily.
+4. The hexadecimal values were saved as .mem files and loaded into Verilog memory.
+5. Whenever a graphic was needed on screen, the design read it from that memory and displayed it.
+
+For an example, see the [heart sprite](assets/heart.png) and its memory file, [Heart.mem](https://github.com/aa08453/FPGA-Space_Invaders/blob/main/new/Heart.mem), in the original repository.
+
 ## From MS Paint to the Screen
 
 ```text
